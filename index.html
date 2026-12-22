@@ -368,7 +368,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:2
       <h1 id="h1">جودة عالمية<br>على <em>أرض مصرية</em></h1>
       <p class="sub hi">زراعة، هوليود سمايل، ڤينير وتقويم شفاف. كل حالة يتابعها أخصائي في تخصصها، بخطة علاج دقيقة من أول كشف.</p>
       <form class="quick hi" id="quickForm" novalidate>
-        <input name="phone" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="رقم موبايلك" aria-label="رقم الموبايل">
+        <input name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="رقم موبايلك" aria-label="رقم الموبايل">
         <button class="btn btn-orange" type="submit" data-ev="cta_hero">احجز كشفك <svg><use href="#i-ar"/></svg></button>
       </form>
       <p class="quick-note hi"><span id="quickNote" role="status">اكتب رقمك ونكمّل الحجز معاك على واتساب.</span> أو <a href="#results">شوف النتائج أولًا</a>.</p>
@@ -526,7 +526,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:2
     <form id="bookForm" class="up" novalidate>
       <h3>بيانات الحجز</h3>
       <label>الاسم بالكامل<input name="name" required maxlength="60" autocomplete="name"></label>
-      <label>رقم الموبايل<input name="phone" type="tel" required inputmode="tel" maxlength="16" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
+      <label>رقم الموبايل<input name="phone" type="tel" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
       <div class="row2">
         <label>الخدمة<select name="service" id="svcSel">
           <option value="">اختر الخدمة</option>
@@ -679,6 +679,9 @@ document.querySelectorAll('[data-svc]').forEach(a=>a.addEventListener('click',()
   const v=a.dataset.svc; [...svcSel.options].forEach(o=>{if(o.text===v||o.value===v)svcSel.value=o.value});
 }));
 
+/* Arabic and Persian digits become 0-9, and +20 / 0020 / 20 becomes the local 0 */
+const mobile=v=>v.replace(/[٠-٩۰-۹]/g,c=>c.charCodeAt(0)&15).replace(/[\s\-().]/g,'').replace(/^(\+|00)?20(?=1)/,'0');
+
 /* booking form → WhatsApp */
 const form=document.getElementById('bookForm'), msg=document.getElementById('formMsg');
 const show=(t,ok)=>{msg.textContent=t;msg.className='form-msg '+(ok?'ok':'err')};
@@ -686,7 +689,7 @@ form.addEventListener('submit',e=>{
   e.preventDefault();
   const d=Object.fromEntries(new FormData(form));
   if(d.website) return; // bot trap
-  const phone=d.phone.replace(/[\s-]/g,'').replace(/^\+?20/,'0');
+  const phone=mobile(d.phone);
   if(d.name.trim().length<2) return show('من فضلك اكتب اسمك.',false);
   if(!/^01[0125]\d{8}$/.test(phone)) return show('من فضلك اكتب رقم موبايل مصري صحيح: 11 رقمًا تبدأ بـ 01.',false);
   const lines=['مرحبًا، أريد حجز موعد في سمارت دنتال سنتر',
@@ -703,7 +706,7 @@ form.addEventListener('submit',e=>{
 const qf=document.getElementById('quickForm'), qn=document.getElementById('quickNote');
 qf.addEventListener('submit',e=>{
   e.preventDefault();
-  const phone=qf.phone.value.replace(/[\s-]/g,'').replace(/^\+?20/,'0');
+  const phone=mobile(qf.phone.value);
   if(!/^01[0125]\d{8}$/.test(phone)){qn.textContent='من فضلك اكتب رقم موبايل مصري صحيح: 11 رقمًا تبدأ بـ 01.';qn.className='err';return}
   window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent('مرحبًا، أريد حجز كشف في سمارت دنتال سنتر\nالموبايل: '+phone),'_blank','noopener');
   qn.textContent='فُتحت محادثة واتساب. اضغط «إرسال» فيها لتأكيد الحجز.';qn.className='';
